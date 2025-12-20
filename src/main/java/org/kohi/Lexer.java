@@ -15,6 +15,8 @@ public class Lexer {
     private int current = 0;
     private int line = 0;
 
+    private int commentCount = 0;
+
     private static final Map<String, TokenType> keywords;
 
     static{
@@ -82,6 +84,9 @@ public class Lexer {
                     while(peek() != '\n' && !isAtEnd()) {
                         advance();
                     }
+                }else if(match('*')){
+//                    commentBlock();
+                    nestedCommentBlock();
                 }else {
                     addToken(SLASH);
                 }
@@ -111,7 +116,38 @@ public class Lexer {
                 break;
         }
     }
-
+    private void nestedCommentBlock(){
+        while(!isAtEnd()) {
+            if(peek() == '\n'){
+               line++;
+            }
+            if(peek() == '*' && peekNext() == '/'){
+                if(commentCount == 0){
+                    if(current + 1 != source.length()){
+                        advance();
+                        advance();
+                    }
+                    break;
+                }
+                commentCount--;
+            }else if(peek() == '/' && peekNext() == '*'){
+                commentCount++;
+            }
+            advance();
+        }
+    }
+    private void commentBlock(){
+        while(!isAtEnd() && (peek() != '*' || peekNext() != '/')){
+            if(peek() == '\n'){
+                line++;
+            }
+            advance();
+        }
+        if(peek() != source.length()){
+            advance();
+            advance();
+        }
+    }
     private void identifier(){
         while(isAlphaNumeric(peek())){
             advance();
@@ -212,8 +248,7 @@ public class Lexer {
     }
 
     private void addToken(TokenType type){
-        String text = source.substring(start, current);
-        addToken(type, text);
+        addToken(type, null);
     }
 
     private void addToken(TokenType type, Object literal){
