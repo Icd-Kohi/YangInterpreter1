@@ -85,7 +85,7 @@ public class Lexer {
                         advance();
                     }
                 }else if(match('*')){
-//                    commentBlock();
+                    // commentBlock();
                     nestedCommentBlock();
                 }else {
                     addToken(SLASH);
