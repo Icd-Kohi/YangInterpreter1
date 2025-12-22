@@ -39,7 +39,6 @@ public class Lexer {
         keywords.put("nil",           NIL);
     }
 
-
     Lexer(String source){
         this.source = source;
     }
@@ -53,10 +52,10 @@ public class Lexer {
         tokens.add(new Token(EOF, "", null, line));
         return tokens;
     }
+
     private void scanToken(){
         char c = advance();
         switch(c){
-
             case '(': addToken(LEFT_PAREN); break;
             case ')': addToken(RIGHT_PAREN); break;
             case '{': addToken(LEFT_BRACE); break;
@@ -116,6 +115,7 @@ public class Lexer {
                 break;
         }
     }
+
     private void nestedCommentBlock(){
         while(!isAtEnd()) {
             if(peek() == '\n'){
@@ -136,6 +136,7 @@ public class Lexer {
             advance();
         }
     }
+
     private void commentBlock(){
         while(!isAtEnd() && (peek() != '*' || peekNext() != '/')){
             if(peek() == '\n'){
@@ -148,6 +149,7 @@ public class Lexer {
             advance();
         }
     }
+
     private void identifier(){
         while(isAlphaNumeric(peek())){
             advance();
@@ -176,7 +178,6 @@ public class Lexer {
     private boolean isAlphaNumeric(char c){
         return isAlpha(c) || isDigit(c);
     }
-
 
     private void number(){
         while(isDigit(peek())){
